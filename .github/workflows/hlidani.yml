@@ -1,34 +1,81 @@
 name: Hlídání serveru Elyonu
 
+# Samoobnovovací řetěz (Brixyy/elyon#2161): každý běh hned na začátku spustí další článek
+# (čeká ve frontě skupiny souběžnosti) a pak ~5 h 45 min kontroluje server každých 15 min.
+# Plánovač GitHubu (schedule) běhy vynechává; záchranu řetězu dělá zachrana.yml.
 on:
-  schedule:
-    - cron: "*/15 * * * *"
   workflow_dispatch:
     inputs:
       zkouska:
-        description: "Poslat zkušební zprávu do Telegramu"
+        description: "Jen poslat zkušební zprávu do Telegramu (řetěz neovlivní)"
         type: boolean
         default: false
+      kol:
+        description: "Počet kontrol v jednom běhu (po 15 min)"
+        type: number
+        default: 23
+      dalsi:
+        description: "Spustit další článek řetězu na main"
+        type: boolean
+        default: true
 
 permissions:
+  actions: write
   contents: write
   issues: write
 
-concurrency:
-  group: hlidani
-  cancel-in-progress: false
+env:
+  TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+  TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
 
 jobs:
-  hlidani:
+  zkouska:
+    if: inputs.zkouska
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 2
+    steps:
+      - run: |
+          curl -s -m 20 -o /dev/null -w "Telegram %{http_code}\n" \
+            "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TG_CHAT}" --data-urlencode "text=🧪 Zkouška hlídání Elyonu z GitHubu: zprávy chodí."
+
+  hlidani:
+    if: ${{ !inputs.zkouska }}
+    runs-on: ubuntu-latest
+    # Limit jobu na GitHub-hosted runneru je 6 h; 23 kontrol po 15 min = 5 h 45 min.
+    timeout-minutes: 355
+    # Jen jeden běžící článek; další čeká ve frontě a naváže hned po skončení.
+    concurrency:
+      group: hlidani-retez
+      cancel-in-progress: false
     env:
       URL: https://api.elyon.dev/ready
       GH_TOKEN: ${{ github.token }}
-      TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-      TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+      KOL: ${{ inputs.kol }}
     steps:
-      - name: Kontrola
+      - name: Další článek řetězu
+        if: inputs.dalsi
+        run: |
+          if ! gh workflow run hlidani.yml -R "$GITHUB_REPOSITORY" --ref main; then
+            curl -s -m 20 -o /dev/null "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TG_CHAT}" \
+              --data-urlencode "text=⛔ Řetěz hlídání Elyonu se přetrhl (další běh nejde spustit). Záchrana zkusí obnovu; zkontroluj Brixyy/elyon-hlidac."
+            exit 1
+          fi
+
+      # GitHub vypne plánované běhy (záchranu) po 60 dnech bez aktivity v repozitáři.
+      - name: Udržení plánu záchrany
+        if: ${{ !cancelled() }}
+        run: |
+          posledni=$(gh api "repos/$GITHUB_REPOSITORY/commits?per_page=1" -q '.[0].commit.committer.date')
+          if [ $(( $(date +%s) - $(date -d "$posledni" +%s) )) -gt $(( 30 * 86400 )) ]; then
+            git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" r && cd r
+            git -c user.name=hlidac -c user.email=hlidac@users.noreply.github.com commit -q --allow-empty -m "Udržení plánu hlídání"
+            git push -q
+          fi
+
+      - name: Kontroly
+        if: ${{ !cancelled() }}
         run: |
           set -u
           posli() {
@@ -36,31 +83,27 @@ jobs:
               "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TG_CHAT}" --data-urlencode "text=$1"
           }
-          if [ "${{ inputs.zkouska }}" = "true" ]; then
-            posli "🧪 Zkouška hlídání Elyonu z GitHubu: zprávy chodí."
-          fi
           zkus() {
             kod=$(curl -s -m 20 -o telo.json -w "%{http_code}" "$URL" || echo 000)
             [ "$kod" = "200" ] && grep -q '"status":"ready"' telo.json
           }
-          if zkus; then stav=ok; else sleep 60; if zkus; then stav=ok; else stav=vypadek; fi; fi
-          echo "Stav: $stav (HTTP $kod)"
-          otevrene=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --label vypadek --json number -q '.[0].number')
-          if [ "$stav" = vypadek ] && [ -z "$otevrene" ]; then
-            gh issue create -R "$GITHUB_REPOSITORY" --label vypadek --title "Výpadek $(date -u '+%Y-%m-%d %H:%M') UTC" --body "HTTP $kod"
-            posli "⛔ Elyon neodpovídá zvenku (api.elyon.dev/ready): HTTP $kod. Skutečné peníze hlídá strážce a mrtvý muž na burze (pokyny se do 60 s zruší). Zkontroluj server."
-          elif [ "$stav" = ok ] && [ -n "$otevrene" ]; then
-            od=$(gh issue view "$otevrene" -R "$GITHUB_REPOSITORY" --json title -q .title | sed 's/^Výpadek //')
-            gh issue close "$otevrene" -R "$GITHUB_REPOSITORY" --comment "Obnoveno $(date -u '+%Y-%m-%d %H:%M') UTC"
-            posli "✅ Elyon zase odpovídá (výpadek od $od)."
-          fi
-
-      # GitHub vypne plánované běhy po 60 dnech bez změny v repozitáři; první den v měsíci prázdný commit.
-      - name: Udržení plánu
-        if: github.event_name == 'schedule'
-        run: |
-          if [ "$(date -u +%d%H%M)" \< "010015" ]; then
-            git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" r && cd r
-            git -c user.name=hlidac -c user.email=hlidac@users.noreply.github.com commit -q --allow-empty -m "Udržení plánu hlídání"
-            git push -q
-          fi
+          kontrola() {
+            if zkus; then stav=ok; else sleep 60; if zkus; then stav=ok; else stav=vypadek; fi; fi
+            echo "$(date -u '+%H:%M:%S') Stav: $stav (HTTP $kod)"
+            otevrene=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --label vypadek --json number -q '.[0].number') || return 0
+            if [ "$stav" = vypadek ] && [ -z "$otevrene" ]; then
+              gh issue create -R "$GITHUB_REPOSITORY" --label vypadek --title "Výpadek $(date -u '+%Y-%m-%d %H:%M') UTC" --body "HTTP $kod"
+              posli "⛔ Elyon neodpovídá zvenku (api.elyon.dev/ready): HTTP $kod. Skutečné peníze hlídá strážce a mrtvý muž na burze (pokyny se do 60 s zruší). Zkontroluj server."
+            elif [ "$stav" = ok ] && [ -n "$otevrene" ]; then
+              od=$(gh issue view "$otevrene" -R "$GITHUB_REPOSITORY" --json title -q .title | sed 's/^Výpadek //')
+              gh issue close "$otevrene" -R "$GITHUB_REPOSITORY" --comment "Obnoveno $(date -u '+%Y-%m-%d %H:%M') UTC"
+              posli "✅ Elyon zase odpovídá (výpadek od $od)."
+            fi
+          }
+          start=$(date +%s)
+          for i in $(seq 1 "$KOL"); do
+            kontrola || true
+            [ "$i" -lt "$KOL" ] || break
+            zbyva=$(( start + i * 900 - $(date +%s) ))
+            [ "$zbyva" -gt 0 ] && sleep "$zbyva"
+          done

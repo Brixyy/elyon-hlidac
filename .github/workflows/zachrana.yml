@@ -1,0 +1,32 @@
+name: Záchrana řetězu hlídání
+
+# Když řetěz hlídání (hlidani.yml) nemá žádný běžící ani čekající běh, spustí ho znovu.
+# Plánovač GitHubu běhy vynechává, proto víc časů; stačí, když projde kterýkoli.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+    - cron: "23 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  zachrana:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - run: |
+          aktivni=$(gh run list -R "$GITHUB_REPOSITORY" --workflow hlidani.yml -L 20 --json status \
+            -q '[.[] | select(.status != "completed")] | length')
+          echo "Aktivních běhů řetězu: $aktivni"
+          if [ "$aktivni" = "0" ]; then
+            gh workflow run hlidani.yml -R "$GITHUB_REPOSITORY" --ref main
+            curl -s -m 20 -o /dev/null "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TG_CHAT}" \
+              --data-urlencode "text=⚠️ Řetěz hlídání Elyonu stál, záchrana ho znovu spustila."
+          fi
