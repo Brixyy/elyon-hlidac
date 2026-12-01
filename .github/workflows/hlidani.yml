@@ -13,9 +13,9 @@ on:
       kol:
         description: "Počet kontrol v jednom běhu (po 15 min)"
         type: number
-        default: 23
+        default: 24
       dalsi:
-        description: "Spustit další článek řetězu na main"
+        description: "Spustit další článek řetězu na main (vypnuto = řetěz po tomto běhu skončí)"
         type: boolean
         default: true
 
@@ -42,7 +42,7 @@ jobs:
   hlidani:
     if: ${{ !inputs.zkouska }}
     runs-on: ubuntu-latest
-    # Limit jobu na GitHub-hosted runneru je 6 h; 23 kontrol po 15 min = 5 h 45 min.
+    # Limit jobu na GitHub-hosted runneru je 6 h; 24 kontrol = 23 intervalů po 15 min (5 h 45 min).
     timeout-minutes: 355
     # Jen jeden běžící článek; další čeká ve frontě a naváže hned po skončení.
     concurrency:
@@ -56,7 +56,11 @@ jobs:
       - name: Další článek řetězu
         if: inputs.dalsi
         run: |
-          if ! gh workflow run hlidani.yml -R "$GITHUB_REPOSITORY" --ref main; then
+          for pokus in 1 2 3; do
+            gh workflow run hlidani.yml -R "$GITHUB_REPOSITORY" --ref main && exit 0
+            sleep 30
+          done
+          if true; then
             curl -s -m 20 -o /dev/null "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
               --data-urlencode "chat_id=${TG_CHAT}" \
               --data-urlencode "text=⛔ Řetěz hlídání Elyonu se přetrhl (další běh nejde spustit). Záchrana zkusí obnovu; zkontroluj Brixyy/elyon-hlidac."
@@ -84,7 +88,7 @@ jobs:
               --data-urlencode "chat_id=${TG_CHAT}" --data-urlencode "text=$1"
           }
           zkus() {
-            kod=$(curl -s -m 20 -o telo.json -w "%{http_code}" "$URL" || echo 000)
+            kod=$(curl -s -m 20 -o telo.json -w "%{http_code}" "$URL") || true
             [ "$kod" = "200" ] && grep -q '"status":"ready"' telo.json
           }
           kontrola() {
