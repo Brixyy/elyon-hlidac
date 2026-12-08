@@ -19,8 +19,8 @@ API = "https://api.telegram.org/bot%s/%s"
 
 
 def volej(metoda, telo, hlavicky):
-    pozadavek = urllib.request.Request(API % (os.environ["TG_TOKEN"], metoda), data=telo, headers=hlavicky)
     try:
+        pozadavek = urllib.request.Request(API % (os.environ["TG_TOKEN"], metoda), data=telo, headers=hlavicky)
         with urllib.request.urlopen(pozadavek, timeout=30) as odpoved:
             return json.load(odpoved).get("ok") is True
     except Exception as chyba:  # token je v adrese, proto se chyba nevypisuje celá
