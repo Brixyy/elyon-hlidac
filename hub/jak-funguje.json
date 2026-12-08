@@ -4,8 +4,8 @@
   "uvod": "Hlídač se každých 15 minut zvenku ptá serveru Elyonu, jestli odpovídá; při výpadku založí záznam a pošle ti zprávu do Telegramu, po obnovení druhou. Běží na GitHubu jako řetěz, který se sám obnovuje.",
   "bloky": [
     { "id": "bezi", "x": 30, "y": 70, "w": 300, "h": 450, "druh": "box" },
-    { "id": "retez", "x": 48, "y": 100, "w": 264, "h": 110, "druh": "lead", "nazev": "Řetěz hlídání", "popis": "každý běh spustí další, takže hlídání nestojí", "skill": "GitHub Actions", "cislo": "1" },
-    { "id": "zachrana", "x": 48, "y": 260, "w": 264, "h": 100, "druh": "", "nazev": "Záchrana řetězu", "popis": "když řetěz stojí, spustí ho znovu", "skill": "GitHub Actions · plán" },
+    { "id": "retez", "x": 48, "y": 100, "w": 264, "h": 110, "druh": "lead", "nazev": "Řetěz hlídání", "popis": "každý běh spustí další, takže hlídání nestojí", "skill": "GitHub Actions", "cislo": "1", "hlida": [{ "workflow": "Hlídání serveru Elyonu" }] },
+    { "id": "zachrana", "x": 48, "y": 260, "w": 264, "h": 100, "druh": "", "nazev": "Záchrana řetězu", "popis": "když řetěz stojí, spustí ho znovu", "skill": "GitHub Actions · plán", "hlida": [{ "workflow": "Záchrana řetězu hlídání" }] },
     { "id": "udrzeni", "x": 48, "y": 400, "w": 264, "h": 100, "druh": "", "nazev": "Udržení plánu", "popis": "po 30 dnech bez změny udělá prázdný commit", "skill": "git" },
     { "id": "kontroluje", "x": 370, "y": 70, "w": 300, "h": 450, "druh": "box" },
     { "id": "kontrola", "x": 388, "y": 100, "w": 264, "h": 110, "druh": "", "nazev": "Kontrola serveru", "popis": "každých 15 minut ověří, že Elyon odpovídá", "skill": "curl", "cislo": "2" },
@@ -14,7 +14,7 @@
     { "id": "zaznam", "x": 728, "y": 100, "w": 264, "h": 110, "druh": "", "nazev": "Záznam výpadku", "popis": "issue se štítkem vypadek, po obnovení se zavře", "skill": "GitHub Issues", "cislo": "3" },
     { "id": "telegram", "x": 728, "y": 260, "w": 264, "h": 100, "druh": "", "nazev": "Zpráva do Telegramu", "popis": "jedna při výpadku, druhá po obnovení", "skill": "Telegram bot", "cislo": "4" },
     { "id": "ty", "x": 760, "y": 580, "w": 200, "h": 72, "druh": "pill you", "nazev": "Ty", "popis": "dostaneš zprávu a zkontroluješ server" },
-    { "id": "loops", "x": 1050, "y": 90, "w": 110, "h": 120, "druh": "side", "nazev": "Loopy", "popis": "audit projektu jednou měsíčně" },
+    { "id": "loops", "x": 1050, "y": 90, "w": 110, "h": 120, "druh": "side", "nazev": "Loopy", "popis": "audit projektu jednou měsíčně", "hlida": [{ "loop": "Audit – celý projekt" }] },
     { "id": "rules", "x": 30, "y": 690, "w": 1130, "h": 46, "druh": "side rule", "nazev": "Bez AI a zdarma: veřejné repo a standardní runner GitHubu; jediná tajemství jsou pro Telegram" }
   ],
   "boxy": {
