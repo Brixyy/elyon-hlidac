@@ -1,0 +1,129 @@
+{
+  "sirka": 1190,
+  "vyska": 760,
+  "uvod": "Hlídač se každých 15 minut zvenku ptá serveru Elyonu, jestli odpovídá; při výpadku založí záznam a pošle ti zprávu do Telegramu, po obnovení druhou. Běží na GitHubu jako řetěz, který se sám obnovuje.",
+  "bloky": [
+    { "id": "bezi", "x": 30, "y": 70, "w": 300, "h": 450, "druh": "box" },
+    { "id": "retez", "x": 48, "y": 100, "w": 264, "h": 110, "druh": "lead", "nazev": "Řetěz hlídání", "popis": "každý běh spustí další, takže hlídání nestojí", "skill": "GitHub Actions", "cislo": "1" },
+    { "id": "zachrana", "x": 48, "y": 260, "w": 264, "h": 100, "druh": "", "nazev": "Záchrana řetězu", "popis": "když řetěz stojí, spustí ho znovu", "skill": "GitHub Actions · plán" },
+    { "id": "udrzeni", "x": 48, "y": 400, "w": 264, "h": 100, "druh": "", "nazev": "Udržení plánu", "popis": "po 30 dnech bez změny udělá prázdný commit", "skill": "git" },
+    { "id": "kontroluje", "x": 370, "y": 70, "w": 300, "h": 450, "druh": "box" },
+    { "id": "kontrola", "x": 388, "y": 100, "w": 264, "h": 110, "druh": "", "nazev": "Kontrola serveru", "popis": "každých 15 minut ověří, že Elyon odpovídá", "skill": "curl", "cislo": "2" },
+    { "id": "server", "x": 388, "y": 260, "w": 264, "h": 100, "druh": "", "nazev": "Server Elyonu", "popis": "hlídaný server; hlídač na něm nic nemění", "skill": "Brixyy/elyon" },
+    { "id": "hlasi", "x": 710, "y": 70, "w": 300, "h": 450, "druh": "box" },
+    { "id": "zaznam", "x": 728, "y": 100, "w": 264, "h": 110, "druh": "", "nazev": "Záznam výpadku", "popis": "issue se štítkem vypadek, po obnovení se zavře", "skill": "GitHub Issues", "cislo": "3" },
+    { "id": "telegram", "x": 728, "y": 260, "w": 264, "h": 100, "druh": "", "nazev": "Zpráva do Telegramu", "popis": "jedna při výpadku, druhá po obnovení", "skill": "Telegram bot", "cislo": "4" },
+    { "id": "ty", "x": 760, "y": 580, "w": 200, "h": 72, "druh": "pill you", "nazev": "Ty", "popis": "dostaneš zprávu a zkontroluješ server" },
+    { "id": "loops", "x": 1050, "y": 90, "w": 110, "h": 120, "druh": "side", "nazev": "Loopy", "popis": "audit projektu jednou měsíčně" },
+    { "id": "rules", "x": 30, "y": 690, "w": 1130, "h": 46, "druh": "side rule", "nazev": "Bez AI a zdarma: veřejné repo a standardní runner GitHubu; jediná tajemství jsou pro Telegram" }
+  ],
+  "boxy": {
+    "bezi": "BĚŽÍ · řetěz na GitHubu bez přestávky",
+    "kontroluje": "KONTROLUJE · server Elyonu zvenku",
+    "hlasi": "HLÁSÍ · výpadek a obnovu"
+  },
+  "sipky": [
+    ["retez", "kontrola", "", "15 min"],
+    ["kontrola", "server", ""],
+    ["kontrola", "zaznam", "", "výpadek"],
+    ["zaznam", "telegram", ""],
+    ["telegram", "ty", ""],
+    ["ty", "server", "d", "zkontroluješ"],
+    ["zachrana", "retez", "d", "obnoví"],
+    ["udrzeni", "zachrana", "d", "drží plán"]
+  ],
+  "zvlastni": {},
+  "brany": [],
+  "info": {
+    "retez": {
+      "nazev": "Řetěz hlídání",
+      "co": "Workflow na GitHub Actions. Každý běh hned na začátku spustí svého nástupce, ten čeká ve frontě a naváže po skončení, takže hlídání nezávisí na plánovači GitHubu. Jeden běh udělá 24 kontrol po 15 minutách (5 h 45 min).",
+      "kdo": "GitHub Actions · hlidani.yml",
+      "kdy": "stále, jeden článek trvá 5 h 45 min",
+      "dostane": "Spuštění od předchozího článku, od záchrany nebo ručně",
+      "vrati": "Kontroly serveru a další článek řetězu",
+      "kazi": "Další článek nejde spustit ani na třetí pokus; pak přijde zpráva do Telegramu a řetěz obnoví až záchrana."
+    },
+    "zachrana": {
+      "nazev": "Záchrana řetězu",
+      "co": "Plánovaný workflow. Když řetěz nemá žádný běžící ani čekající běh, spustí ho znovu a pošle zprávu do Telegramu. Časů je víc, protože plánovač GitHubu běhy vynechává.",
+      "kdo": "GitHub Actions · zachrana.yml",
+      "kdy": "v 7. a 37. minutě každé hodiny a denně ve 3:23 UTC",
+      "dostane": "Seznam běhů řetězu",
+      "vrati": "Nový článek řetězu, zpráva do Telegramu",
+      "kazi": "GitHub plánované běhy vynechá, nebo je po 60 dnech bez aktivity v repu vypne."
+    },
+    "udrzeni": {
+      "nazev": "Udržení plánu",
+      "co": "GitHub vypne plánované běhy po 60 dnech bez aktivity v repu. Řetěz proto jednou za 30 dní udělá prázdný commit, aby záchrana zůstala zapnutá.",
+      "kdo": "hlidani.yml",
+      "kdy": "v každém článku; commit jen po 30 dnech bez změny",
+      "dostane": "Datum posledního commitu",
+      "vrati": "Prázdný commit „Udržení plánu hlídání“",
+      "kazi": "Push se nepovede; po 60 dnech by se záchrana vypnula."
+    },
+    "kontrola": {
+      "nazev": "Kontrola serveru",
+      "co": "Zeptá se serveru Elyonu, jestli je připravený. Když neodpoví, za minutu to zkusí znovu; výpadek jsou až dva neúspěšné pokusy po sobě.",
+      "kdo": "hlidani.yml",
+      "kdy": "každých 15 minut",
+      "dostane": "Odpověď serveru",
+      "vrati": "ok, nebo výpadek",
+      "kazi": "Krátký výpadek mezi dvěma kontrolami se nezachytí."
+    },
+    "server": {
+      "nazev": "Server Elyonu",
+      "co": "Server projektu Elyon. Hlídač se ho jen zvenku ptá, jestli je připravený; nic na něm nemění.",
+      "kdo": "Brixyy/elyon",
+      "kdy": "stále",
+      "dostane": "Dotaz na stav",
+      "vrati": "připraven, nebo chyba",
+      "kazi": "Server nebo síť spadne; skutečné peníze mezitím chrání strážce a mrtvý muž na burze (pokyny se do 60 s zruší)."
+    },
+    "zaznam": {
+      "nazev": "Záznam výpadku",
+      "co": "Při výpadku založí issue „Výpadek <čas> UTC“ se štítkem vypadek, po obnovení ho zavře s časem. Otevřené issue zajistí, že se jeden výpadek hlásí jen jednou.",
+      "kdo": "hlidani.yml · GitHub Issues",
+      "kdy": "při výpadku a po obnovení",
+      "dostane": "Výsledek kontroly",
+      "vrati": "Historie výpadků v Issues",
+      "kazi": "GitHub nejde přečíst; ta kontrola se pak bez hlášení přeskočí."
+    },
+    "telegram": {
+      "nazev": "Zpráva do Telegramu",
+      "co": "Jedna zpráva při výpadku a jedna po obnovení. Zprávu pošle i řetěz nebo záchrana, když se hlídání přetrhne nebo obnoví.",
+      "kdo": "Telegram bot",
+      "kdy": "při změně stavu",
+      "dostane": "Výpadek, obnovení nebo stav řetězu",
+      "vrati": "Zpráva do mobilu",
+      "kazi": "Neplatné tajemství Telegramu; zpráva nepřijde a nikdo to nehlásí."
+    },
+    "ty": {
+      "nazev": "Ty",
+      "co": "Dostaneš zprávu do mobilu a zkontroluješ server. Ručně můžeš poslat zkušební zprávu nebo řetěz spustit (Actions › Run workflow).",
+      "kdo": "Ty",
+      "kdy": "když přijde zpráva",
+      "dostane": "Zpráva v Telegramu",
+      "vrati": "Oprava serveru",
+      "kazi": "Zpráva zapadne mezi ostatními."
+    },
+    "loops": {
+      "nazev": "Loopy",
+      "co": "Cloudroom Loop „Audit – celý projekt“ jednou měsíčně projde celý projekt. Samotné hlídání běží bez Loopů, jen na GitHubu.",
+      "kdo": "Cloudroom Loops",
+      "kdy": "19. den v měsíci v 1:30",
+      "dostane": "Repo projektu",
+      "vrati": "Zpráva z auditu, nové úkoly",
+      "kazi": "Loop selže potichu."
+    },
+    "rules": {
+      "nazev": "Bez AI a zdarma",
+      "co": "Hlídání běží bez AI a bez placených služeb: veřejné repo a standardní runner GitHubu. Jediná tajemství jsou token a chat Telegramu v nastavení repa.",
+      "kdo": "README",
+      "kdy": "vždy",
+      "dostane": "—",
+      "vrati": "Levné hlídání nezávislé na serveru Elyonu",
+      "kazi": "Repo přestane být veřejné a minuty Actions začnou stát peníze."
+    }
+  }
+}
