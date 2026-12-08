@@ -1,0 +1,5 @@
+{"druh": "chyba", "nadpis": "Elyon neodpovídá",
+ "shrnuti": "Server neodpovídá zvenku (HTTP {{KOD}}), kontrola proběhla v {{CAS}} UTC.",
+ "sekce": [{"nadpis": "Peníze", "barva": "zlata", "text": "Skutečné peníze hlídá strážce a mrtvý muž na burze; pokyny se do 60 s zruší."},
+           {"nadpis": "Co udělat", "barva": "zluta", "doporuceni": "Zkontroluj server."}],
+ "detail": "https://elyon.dev"}

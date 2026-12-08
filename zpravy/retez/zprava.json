@@ -1,0 +1,4 @@
+{"druh": "pozor", "nadpis": "Řetěz hlídání se přetrhl",
+ "shrnuti": "Další běh hlídání nejde spustit. Záchrana zkusí řetěz obnovit.",
+ "sekce": [{"nadpis": "Co udělat", "barva": "zluta", "doporuceni": "Zkontroluj hlídání serveru."}],
+ "detail": "https://elyon.dev"}
