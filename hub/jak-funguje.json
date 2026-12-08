@@ -91,8 +91,8 @@
     },
     "telegram": {
       "nazev": "Zpráva do Telegramu",
-      "co": "Jedna zpráva při výpadku a jedna po obnovení. Zprávu pošle i řetěz nebo záchrana, když se hlídání přetrhne nebo obnoví.",
-      "kdo": "Telegram bot",
+      "co": "Jedna zpráva při výpadku a jedna po obnovení, ve stejném vzhledu jako zprávy asistenta (barevné záhlaví, shrnutí, tlačítko Detail). Zprávu pošle i řetěz nebo záchrana, když se hlídání přetrhne nebo obnoví. Když bohatá zpráva selže, odejde prostý text.",
+      "kdo": "Telegram bot · scripts/posli_zpravu.py",
       "kdy": "při změně stavu",
       "dostane": "Výpadek, obnovení nebo stav řetězu",
       "vrati": "Zpráva do mobilu",

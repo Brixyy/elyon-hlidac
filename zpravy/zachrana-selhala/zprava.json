@@ -1,0 +1,4 @@
+{"druh": "chyba", "nadpis": "Záchrana hlídání selhala",
+ "shrnuti": "Záchrana {{DUVOD}}. Hlídání serveru může stát.",
+ "sekce": [{"nadpis": "Co udělat", "barva": "zluta", "doporuceni": "Zkontroluj hlídání serveru."}],
+ "detail": "https://elyon.dev"}
