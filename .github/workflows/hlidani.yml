@@ -51,6 +51,8 @@ jobs:
       URL: https://api.elyon.dev/ready
       GH_TOKEN: ${{ github.token }}
       KOL: ${{ inputs.kol }}
+      # Pojistka mimo GitHub (#30): po každé kontrole „pípne“ na Healthchecks.io; když pípání 1 h chybí, ozve se Healthchecks.
+      PIP: ${{ secrets.HEALTHCHECKS_PING_URL }}
     steps:
       - uses: actions/checkout@v4
 
@@ -101,6 +103,7 @@ jobs:
           start=$(date +%s)
           for i in $(seq 1 "$KOL"); do
             kontrola || true
+            [ -z "${PIP:-}" ] || curl -fsS -m 10 --retry 3 -o /dev/null "$PIP" || echo "Pojistka: pípnutí selhalo"
             [ "$i" -lt "$KOL" ] || break
             zbyva=$(( start + i * 900 - $(date +%s) ))
             [ "$zbyva" -gt 0 ] && sleep "$zbyva"

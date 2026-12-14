@@ -15,7 +15,8 @@
     { "id": "telegram", "x": 728, "y": 260, "w": 264, "h": 100, "druh": "", "nazev": "Zpráva do Telegramu", "popis": "jedna při výpadku, druhá po obnovení", "skill": "Telegram bot", "cislo": "4" },
     { "id": "ty", "x": 760, "y": 580, "w": 200, "h": 72, "druh": "pill you", "nazev": "Ty", "popis": "dostaneš zprávu a zkontroluješ server" },
     { "id": "loops", "x": 1050, "y": 90, "w": 110, "h": 120, "druh": "side", "nazev": "Loopy", "popis": "audit projektu jednou měsíčně", "hlida": [{ "loop": "Audit – celý projekt" }] },
-    { "id": "rules", "x": 30, "y": 690, "w": 1130, "h": 46, "druh": "side rule", "nazev": "Bez AI a zdarma: veřejné repo a standardní runner GitHubu; jediná tajemství jsou pro Telegram" }
+    { "id": "pojistka", "x": 1050, "y": 260, "w": 110, "h": 120, "druh": "side", "nazev": "Pojistka", "popis": "mimo GitHub hlídá, že hlídač pípá", "skill": "Healthchecks.io" },
+    { "id": "rules", "x": 30, "y": 690, "w": 1130, "h": 46, "druh": "side rule", "nazev": "Bez AI a zdarma: veřejné repo a standardní runner GitHubu, mimo GitHub jen bezplatná pojistka; tajemství jen pro Telegram a pojistku" }
   ],
   "boxy": {
     "bezi": "BĚŽÍ · řetěz na GitHubu bez přestávky",
@@ -30,7 +31,8 @@
     ["telegram", "ty", ""],
     ["ty", "server", "d", "zkontroluješ"],
     ["zachrana", "retez", "d", "obnoví"],
-    ["udrzeni", "zachrana", "d", "drží plán"]
+    ["udrzeni", "zachrana", "d", "drží plán"],
+    ["kontrola", "pojistka", "", "pípne"]
   ],
   "zvlastni": {},
   "brany": [],
@@ -116,9 +118,18 @@
       "vrati": "Zpráva z auditu, nové úkoly",
       "kazi": "Loop selže potichu."
     },
+    "pojistka": {
+      "nazev": "Pojistka mimo GitHub",
+      "co": "Po každé kontrole řetěz pípne na bezplatnou službu Healthchecks.io. Když pípnutí hodinu chybí (GitHub Actions zastaví, řetěz i záchrana stojí), služba sama pošle zprávu. Hlídá hlídač, ne server.",
+      "kdo": "Healthchecks.io · hlidani.yml",
+      "kdy": "pípnutí každých 15 min, poplach po 1 h ticha",
+      "dostane": "Pípnutí z řetězu",
+      "vrati": "Zpráva, když hlídač neběží",
+      "kazi": "Healthchecks.io má výpadek nebo zruší bezplatný tarif; pak pojistka mlčí, hlídání serveru běží dál."
+    },
     "rules": {
       "nazev": "Bez AI a zdarma",
-      "co": "Hlídání běží bez AI a bez placených služeb: veřejné repo a standardní runner GitHubu. Jediná tajemství jsou token a chat Telegramu v nastavení repa.",
+      "co": "Hlídání běží bez AI a bez placených služeb: veřejné repo a standardní runner GitHubu, mimo GitHub jen bezplatná pojistka Healthchecks.io. Tajemství jsou token a chat Telegramu a adresa pojistky v nastavení repa.",
       "kdo": "README",
       "kdy": "vždy",
       "dostane": "—",
