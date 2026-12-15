@@ -10,7 +10,7 @@ echo "${kod:-000}"
 [ "$kod" = "200" ] && grep -q '"status":"ready"' "$telo" && exit 0
 if [ "${2:-}" = diag ]; then
   for v in 4 6; do
-    echo "Diagnostika IPv$v: $(curl -s -$v -m 8 -o /dev/null -w '%{http_code} %{remote_ip}' "$1" || true)" >&2
+    echo "Diagnostika IPv$v: $(curl -s -$v -m 8 -o /dev/null -w '%{http_code} %{remote_ip} rc=%{exitcode} %{errormsg}' "$1" || true)" >&2
   done
 fi
 exit 1

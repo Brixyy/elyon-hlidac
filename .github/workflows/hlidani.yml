@@ -84,18 +84,24 @@ jobs:
           set -u
           zkus() { kod=$(bash scripts/kontrola.sh "$URL" ${1:-}); }
           # Výpadek nejdřív potvrdí tři nové runnery (#27, #40): runner řetězu (i jednotlivý jiný runner) někdy na server
-          # nedosáhne, i když server běží. Čeká nejvýš ~3,5 min (potvrzeni.yml má limit 3 min). Vypíše vypadek (selhaly
-          # všechny), ok (aspoň jeden server vidí, slepý je tento runner), nebo nezjisteno (bere se jako výpadek).
+          # nedosáhne, i když server běží. Čeká nejvýš ~3,5 min (potvrzeni.yml má limit 3 min). Vypíše ok hned, jak první
+          # runner server uvidí (slepý je tento runner), vypadek (doběhly a selhaly všechny), nebo nezjisteno (bere se jako výpadek).
           potvrd() {
             znacka="$GITHUB_RUN_ID-$(date +%s)"
             gh workflow run potvrzeni.yml -R "$GITHUB_REPOSITORY" --ref main -f id="$znacka" >/dev/null || { echo nezjisteno; return; }
+            beh=""
             for t in $(seq 1 20); do
               sleep 10
-              beh=$(gh run list -R "$GITHUB_REPOSITORY" --workflow potvrzeni.yml -L 20 --json databaseId,displayTitle,status \
-                -q "[.[] | select(.displayTitle == \"Potvrzení $znacka\" and .status == \"completed\")][0].databaseId // empty") || continue
+              [ -n "$beh" ] || beh=$(gh run list -R "$GITHUB_REPOSITORY" --workflow potvrzeni.yml -L 20 --json databaseId,displayTitle \
+                -q "[.[] | select(.displayTitle == \"Potvrzení $znacka\")][0].databaseId // empty") || continue
               [ -n "$beh" ] || continue
-              gh run view "$beh" -R "$GITHUB_REPOSITORY" --json jobs -q '[.jobs[].conclusion] |
-                if any(. == "success") then "ok" elif any(. == "failure") then "vypadek" else "nezjisteno" end' || echo nezjisteno
+              # Chvilková chyba API nebo běh ještě bez výsledku: zkusí se znovu za 10 s.
+              vysl=$(gh run view "$beh" -R "$GITHUB_REPOSITORY" --json status,jobs -q '[.jobs[].conclusion] as $z |
+                if any($z[]; . == "success") then "ok"
+                elif .status == "completed" then (if ($z | length) > 0 and all($z[]; . == "failure") then "vypadek" else "nezjisteno" end)
+                else "" end') || continue
+              [ -n "$vysl" ] || continue
+              echo "$vysl"
               return
             done
             echo nezjisteno
