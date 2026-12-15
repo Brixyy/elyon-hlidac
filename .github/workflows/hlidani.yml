@@ -82,27 +82,26 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set -u
-          zkus() { kod=$(bash scripts/kontrola.sh "$URL"); }
-          # Výpadek nejdřív potvrdí nový runner (#27): runner řetězu někdy na server nedosáhne, i když server běží.
-          # Čeká nejvýš ~3,5 min (potvrzeni.yml má limit 3 min). Vypíše vypadek (potvrzeno), ok (server běží, slepý je tento runner), nebo nezjisteno (bere se jako výpadek).
+          zkus() { kod=$(bash scripts/kontrola.sh "$URL" ${1:-}); }
+          # Výpadek nejdřív potvrdí tři nové runnery (#27, #40): runner řetězu (i jednotlivý jiný runner) někdy na server
+          # nedosáhne, i když server běží. Čeká nejvýš ~3,5 min (potvrzeni.yml má limit 3 min). Vypíše vypadek (selhaly
+          # všechny), ok (aspoň jeden server vidí, slepý je tento runner), nebo nezjisteno (bere se jako výpadek).
           potvrd() {
             znacka="$GITHUB_RUN_ID-$(date +%s)"
             gh workflow run potvrzeni.yml -R "$GITHUB_REPOSITORY" --ref main -f id="$znacka" >/dev/null || { echo nezjisteno; return; }
             for t in $(seq 1 20); do
               sleep 10
-              vysl=$(gh run list -R "$GITHUB_REPOSITORY" --workflow potvrzeni.yml -L 20 --json displayTitle,status,conclusion \
-                -q "[.[] | select(.displayTitle == \"Potvrzení $znacka\" and .status == \"completed\")][0].conclusion // empty") || continue
-              case "$vysl" in
-                success) echo ok; return ;;
-                failure) echo vypadek; return ;;
-                "") ;;
-                *) echo nezjisteno; return ;;
-              esac
+              beh=$(gh run list -R "$GITHUB_REPOSITORY" --workflow potvrzeni.yml -L 20 --json databaseId,displayTitle,status \
+                -q "[.[] | select(.displayTitle == \"Potvrzení $znacka\" and .status == \"completed\")][0].databaseId // empty") || continue
+              [ -n "$beh" ] || continue
+              gh run view "$beh" -R "$GITHUB_REPOSITORY" --json jobs -q '[.jobs[].conclusion] |
+                if any(. == "success") then "ok" elif any(. == "failure") then "vypadek" else "nezjisteno" end' || echo nezjisteno
+              return
             done
             echo nezjisteno
           }
           kontrola() {
-            if zkus; then stav=ok; else sleep 60; if zkus; then stav=ok; else stav=vypadek; fi; fi
+            if zkus; then stav=ok; else sleep 60; if zkus diag; then stav=ok; else stav=vypadek; fi; fi
             echo "$(date -u '+%H:%M:%S') Stav: $stav (HTTP $kod)"
             if [ "$stav" = vypadek ]; then
               potvrzeni=$(potvrd)

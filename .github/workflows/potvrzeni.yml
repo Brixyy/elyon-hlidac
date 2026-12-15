@@ -1,8 +1,9 @@
 name: Potvrzení výpadku
 run-name: Potvrzení ${{ inputs.id }}
 
-# Když řetěz (hlidani.yml) uvidí výpadek, spustí tuto kontrolu na novém runneru (#27).
-# Úspěch = server odpovídá, chyba je jen v síti runneru řetězu; selhání = výpadek je skutečný.
+# Když řetěz (hlidani.yml) uvidí výpadek, spustí tuto kontrolu na třech nových runnerech najednou (#27, #40).
+# Uspěje-li aspoň jeden, server odpovídá a chyba je jen v síti runneru; selžou-li všechny, výpadek je skutečný.
+# Vyhodnocení podle jednotlivých úloh dělá řetěz (hlidani.yml, potvrd).
 on:
   workflow_dispatch:
     inputs:
@@ -20,6 +21,11 @@ permissions:
 
 jobs:
   potvrzeni:
+    name: Kontrola ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2, 3]
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -29,7 +35,8 @@ jobs:
           URL: ${{ inputs.url }}
         run: |
           for pokus in 1 2; do
-            if kod=$(bash scripts/kontrola.sh "$URL"); then echo "Stav: ok (HTTP $kod)"; exit 0; fi
+            diag=""; [ "$pokus" = 2 ] && diag=diag
+            if kod=$(bash scripts/kontrola.sh "$URL" $diag); then echo "Stav: ok (HTTP $kod)"; exit 0; fi
             echo "Pokus $pokus: HTTP $kod"
             [ "$pokus" = 2 ] || sleep 30
           done
