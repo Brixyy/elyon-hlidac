@@ -68,8 +68,8 @@
     },
     "kontrola": {
       "nazev": "Kontrola serveru",
-      "co": "Zeptá se serveru Elyonu, jestli je připravený. Když neodpoví, za minutu to zkusí znovu; výpadek jsou až dva neúspěšné pokusy po sobě.",
-      "kdo": "hlidani.yml",
+      "co": "Zeptá se serveru Elyonu, jestli je připravený. Když neodpoví, za minutu to zkusí znovu; po dvou neúspěšných pokusech výpadek potvrdí kontrolou z nového runneru (potvrzeni.yml). Když nový runner server vidí, je slepý jen tento runner: nic se nehlásí a hlídání převezme další článek řetězu.",
+      "kdo": "hlidani.yml · potvrzeni.yml · scripts/kontrola.sh",
       "kdy": "každých 15 minut",
       "dostane": "Odpověď serveru",
       "vrati": "ok, nebo výpadek",

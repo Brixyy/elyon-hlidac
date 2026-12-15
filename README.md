@@ -1,8 +1,10 @@
 # Hlídání Elyonu
 
-GitHub Actions zvenku každých 15 minut ověří `https://api.elyon.dev/ready`. Při výpadku (dva neúspěšné pokusy po sobě) založí issue se štítkem `vypadek` a pošle jednu zprávu do Telegramu; po obnovení issue zavře a pošle druhou. Bez AI, zdarma (veřejné repo, standardní runner).
+GitHub Actions zvenku každých 15 minut ověří `https://api.elyon.dev/ready`. Při výpadku (dva neúspěšné pokusy po sobě) ho nejdřív potvrdí kontrolou z nového runneru (`potvrzeni.yml`, #27), pak založí issue se štítkem `vypadek` a pošle jednu zprávu do Telegramu; po obnovení issue zavře a pošle druhou. Bez AI, zdarma (veřejné repo, standardní runner).
 
 **Nezávisle na plánovači GitHubu** (Brixyy/elyon#2161): `hlidani.yml` je samoobnovovací řetěz. Každý běh hned na začátku spustí další (`workflow_dispatch` s `GITHUB_TOKEN`), ten čeká ve frontě skupiny souběžnosti `hlidani-retez` a naváže, až současný běh skončí. Jeden běh dělá 24 kontrol po 15 minutách (5 h 45 min, limit jobu je 6 h). Když se další běh nespustí ani na třetí pokus, přijde zpráva do Telegramu. `zachrana.yml` (plánovaný, `7,37 * * * *` a denně) řetěz znovu spustí, když nemá žádný běžící ani čekající běh. Řetěz jednou za 30 dní udělá prázdný commit, aby GitHub plán záchrany nevypnul.
+
+**Potvrzení z jiného runneru** (#27): runner GitHubu někdy na server nedosáhne, i když server běží (síť runner–hosting); takový článek dřív hlásil výpadek celých 5 h 45 min a skutečný výpadek by přehlédl. Když řetěz uvidí výpadek, spustí `potvrzeni.yml` na novém runneru (sdílená kontrola `scripts/kontrola.sh`) a nejvýš 4 minuty čeká na výsledek. Potvrzení selže → výpadek je skutečný a hlásí se jako dřív. Potvrzení projde → slepý je jen tento runner: nic se nehlásí, článek končí dřív a hlídání převezme další článek, který už čeká ve frontě. Když se potvrzení nepodaří spustit ani dohledat, bere se výpadek jako skutečný (raději planý poplach než přehlédnutý výpadek).
 
 **Pojistka mimo GitHub** (#30): řetěz po každé kontrole „pípne“ na bezplatnou službu Healthchecks.io (adresa v tajemství `HEALTHCHECKS_PING_URL`). Úloha tam čeká pípnutí každých 15 minut s tolerancí 45 minut; když hodinu nepřijde (GitHub Actions v repu zastaví, řetěz i záchrana stojí), Healthchecks pošle zprávu sám, mimo GitHub. Bez tajemství se pípání přeskočí.
 

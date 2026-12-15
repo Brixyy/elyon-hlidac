@@ -82,16 +82,37 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           set -u
-          zkus() {
-            kod=$(curl -s -m 20 -o telo.json -w "%{http_code}" "$URL") || true
-            [ "$kod" = "200" ] && grep -q '"status":"ready"' telo.json
+          zkus() { kod=$(bash scripts/kontrola.sh "$URL"); }
+          # Výpadek nejdřív potvrdí nový runner (#27): runner řetězu někdy na server nedosáhne, i když server běží.
+          # Vypíše vypadek (potvrzeno), ok (server běží, slepý je tento runner), nebo nezjisteno (bere se jako výpadek).
+          potvrd() {
+            znacka="$GITHUB_RUN_ID-$(date +%s)"
+            gh workflow run potvrzeni.yml -R "$GITHUB_REPOSITORY" --ref main -f id="$znacka" >/dev/null || { echo nezjisteno; return; }
+            for t in $(seq 1 24); do
+              sleep 10
+              vysl=$(gh run list -R "$GITHUB_REPOSITORY" --workflow potvrzeni.yml -L 20 --json displayTitle,status,conclusion \
+                -q "[.[] | select(.displayTitle == \"Potvrzení $znacka\" and .status == \"completed\")][0].conclusion // empty") || continue
+              case "$vysl" in
+                success) echo ok; return ;;
+                failure) echo vypadek; return ;;
+                "") ;;
+                *) echo nezjisteno; return ;;
+              esac
+            done
+            echo nezjisteno
           }
           kontrola() {
             if zkus; then stav=ok; else sleep 60; if zkus; then stav=ok; else stav=vypadek; fi; fi
             echo "$(date -u '+%H:%M:%S') Stav: $stav (HTTP $kod)"
+            if [ "$stav" = vypadek ]; then
+              potvrzeni=$(potvrd)
+              echo "Potvrzení z jiného runneru: $potvrzeni"
+              if [ "$potvrzeni" = ok ]; then slepy=1; return 0; fi
+            fi
             otevrene=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --label vypadek --json number -q '.[0].number') || return 0
             if [ "$stav" = vypadek ] && [ -z "$otevrene" ]; then
-              gh issue create -R "$GITHUB_REPOSITORY" --label vypadek --title "Výpadek $(date -u '+%Y-%m-%d %H:%M') UTC" --body "HTTP $kod"
+              gh issue create -R "$GITHUB_REPOSITORY" --label vypadek --title "Výpadek $(date -u '+%Y-%m-%d %H:%M') UTC" \
+                --body "HTTP $kod, potvrzení z jiného runneru: $potvrzeni"
               python3 scripts/posli_zpravu.py vypadek KOD="$kod" CAS="$(date -u '+%H:%M')" \
                 --zaloha "⛔ Elyon neodpovídá zvenku (api.elyon.dev/ready): HTTP $kod. Skutečné peníze hlídá strážce a mrtvý muž na burze (pokyny se do 60 s zruší). Zkontroluj server."
             elif [ "$stav" = ok ] && [ -n "$otevrene" ]; then
@@ -101,9 +122,14 @@ jobs:
             fi
           }
           start=$(date +%s)
+          slepy=0
           for i in $(seq 1 "$KOL"); do
             kontrola || true
             [ -z "${PIP:-}" ] || curl -fsS -m 10 --retry 3 -o /dev/null "$PIP" || echo "Pojistka: pípnutí selhalo"
+            if [ "$slepy" = 1 ]; then
+              echo "Tento runner na server nedosáhne, jiný ano: článek končí dřív, hlídání převezme další článek na novém runneru."
+              break
+            fi
             [ "$i" -lt "$KOL" ] || break
             zbyva=$(( start + i * 900 - $(date +%s) ))
             [ "$zbyva" -gt 0 ] && sleep "$zbyva"
