@@ -34,7 +34,9 @@
     ["udrzeni", "zachrana", "d", "drží plán"],
     ["kontrola", "pojistka", "", "pípne"]
   ],
-  "zvlastni": {},
+  "zvlastni": {
+    "kontrola>pojistka": { "d": "M652 120 H688 V42 H1030 V320 H1050", "popisek": [840, 34] }
+  },
   "brany": [],
   "info": {
     "retez": {
