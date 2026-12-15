@@ -84,11 +84,11 @@ jobs:
           set -u
           zkus() { kod=$(bash scripts/kontrola.sh "$URL"); }
           # Výpadek nejdřív potvrdí nový runner (#27): runner řetězu někdy na server nedosáhne, i když server běží.
-          # Vypíše vypadek (potvrzeno), ok (server běží, slepý je tento runner), nebo nezjisteno (bere se jako výpadek).
+          # Čeká nejvýš ~3,5 min (potvrzeni.yml má limit 3 min). Vypíše vypadek (potvrzeno), ok (server běží, slepý je tento runner), nebo nezjisteno (bere se jako výpadek).
           potvrd() {
             znacka="$GITHUB_RUN_ID-$(date +%s)"
             gh workflow run potvrzeni.yml -R "$GITHUB_REPOSITORY" --ref main -f id="$znacka" >/dev/null || { echo nezjisteno; return; }
-            for t in $(seq 1 24); do
+            for t in $(seq 1 20); do
               sleep 10
               vysl=$(gh run list -R "$GITHUB_REPOSITORY" --workflow potvrzeni.yml -L 20 --json displayTitle,status,conclusion \
                 -q "[.[] | select(.displayTitle == \"Potvrzení $znacka\" and .status == \"completed\")][0].conclusion // empty") || continue
