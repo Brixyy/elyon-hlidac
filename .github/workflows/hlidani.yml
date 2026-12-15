@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: |
           python3 scripts/posli_zpravu.py zkouska --zaloha "🧪 Zkouška hlídání Elyonu z GitHubu: zprávy chodí."
 
@@ -54,7 +54,7 @@ jobs:
       # Pojistka mimo GitHub (#30): po každé kontrole „pípne“ na Healthchecks.io; když pípání 1 h chybí, ozve se Healthchecks.
       PIP: ${{ secrets.HEALTHCHECKS_PING_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Další článek řetězu
         if: inputs.dalsi
