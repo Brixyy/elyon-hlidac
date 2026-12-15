@@ -113,8 +113,14 @@ jobs:
             if [ "$stav" = vypadek ] && [ -z "$otevrene" ]; then
               gh issue create -R "$GITHUB_REPOSITORY" --label vypadek --title "Výpadek $(date -u '+%Y-%m-%d %H:%M') UTC" \
                 --body "HTTP $kod, potvrzení z jiného runneru: $potvrzeni"
-              python3 scripts/posli_zpravu.py vypadek KOD="$kod" CAS="$(date -u '+%H:%M')" \
-                --zaloha "⛔ Elyon neodpovídá zvenku (api.elyon.dev/ready): HTTP $kod. Skutečné peníze hlídá strážce a mrtvý muž na burze (pokyny se do 60 s zruší). Zkontroluj server."
+              # Výpadek je i odpověď s vnitřní chybou serveru (#24), zpráva říká, o který druh jde.
+              case "$kod" in
+                000) popis="Server neodpovídá zvenku" ;;
+                5??) popis="Server odpovídá vnitřní chybou" ;;
+                *) popis="Server odpovídá, ale není připravený" ;;
+              esac
+              python3 scripts/posli_zpravu.py vypadek POPIS="$popis" KOD="$kod" CAS="$(date -u '+%H:%M')" \
+                --zaloha "⛔ Výpadek Elyonu: $popis (api.elyon.dev/ready, HTTP $kod). Skutečné peníze hlídá strážce a mrtvý muž na burze (pokyny se do 60 s zruší). Zkontroluj server."
             elif [ "$stav" = ok ] && [ -n "$otevrene" ]; then
               od=$(gh issue view "$otevrene" -R "$GITHUB_REPOSITORY" --json title -q .title | sed 's/^Výpadek //')
               gh issue close "$otevrene" -R "$GITHUB_REPOSITORY" --comment "Obnoveno $(date -u '+%Y-%m-%d %H:%M') UTC"
