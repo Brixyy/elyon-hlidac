@@ -113,9 +113,9 @@
     },
     "loops": {
       "nazev": "Loopy",
-      "co": "Cloudroom Loop „Audit – celý projekt“ jednou měsíčně projde celý projekt a Loop „Kritik projektu“ každé pondělí v 4:45 řekne, jestli projekt míří k cíli. Samotné hlídání běží bez Loopů, jen na GitHubu.",
+      "co": "Cloudroom Loop „Audit – celý projekt“ jednou měsíčně projde celý projekt a Loop „Kritik projektu“ (v pondělí v 4:45, zatím pozastavený) má říkat, jestli projekt míří k cíli. Samotné hlídání běží bez Loopů, jen na GitHubu.",
       "kdo": "Cloudroom Loops",
-      "kdy": "audit 19. den v měsíci v 1:30, kritik v pondělí v 4:45",
+      "kdy": "audit 19. den v měsíci v 1:30, kritik v pondělí v 4:45 (zatím pozastaven)",
       "dostane": "Repo projektu",
       "vrati": "Zpráva z auditu a z týdenního pohledu kritika, nové úkoly",
       "kazi": "Loop selže potichu."
