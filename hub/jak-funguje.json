@@ -14,7 +14,7 @@
     { "id": "zaznam", "x": 728, "y": 100, "w": 264, "h": 110, "druh": "", "nazev": "Záznam výpadku", "popis": "issue „Výpadek …“, po obnovení se zavře", "skill": "GitHub Issues", "cislo": "3" },
     { "id": "telegram", "x": 728, "y": 260, "w": 264, "h": 100, "druh": "", "nazev": "Zpráva do Telegramu", "popis": "jedna při výpadku, druhá po obnovení", "skill": "Telegram bot", "cislo": "4" },
     { "id": "ty", "x": 760, "y": 580, "w": 200, "h": 72, "druh": "pill you", "nazev": "Ty", "popis": "dostaneš zprávu a zkontroluješ server" },
-    { "id": "loops", "x": 1050, "y": 90, "w": 110, "h": 120, "druh": "side", "nazev": "Loopy", "popis": "audit projektu jednou měsíčně", "hlida": [{ "loop": "Audit – celý projekt" }] },
+    { "id": "loops", "x": 1050, "y": 90, "w": 110, "h": 120, "druh": "side", "nazev": "Loopy", "popis": "měsíční audit a týdenní kritik projektu", "hlida": [{ "loop": "Audit – celý projekt" }, { "loop": "Kritik projektu" }] },
     { "id": "pojistka", "x": 1050, "y": 260, "w": 110, "h": 120, "druh": "side", "nazev": "Pojistka", "popis": "mimo GitHub hlídá, že hlídač pípá", "skill": "Healthchecks.io" },
     { "id": "rules", "x": 30, "y": 690, "w": 1130, "h": 46, "druh": "side rule", "nazev": "Bez AI a zdarma: veřejné repo a standardní runner GitHubu, mimo GitHub jen bezplatná pojistka; tajemství jen pro Telegram a pojistku" }
   ],
@@ -113,11 +113,11 @@
     },
     "loops": {
       "nazev": "Loopy",
-      "co": "Cloudroom Loop „Audit – celý projekt“ jednou měsíčně projde celý projekt. Samotné hlídání běží bez Loopů, jen na GitHubu.",
+      "co": "Cloudroom Loop „Audit – celý projekt“ jednou měsíčně projde celý projekt a Loop „Kritik projektu“ každé pondělí v 4:45 řekne, jestli projekt míří k cíli. Samotné hlídání běží bez Loopů, jen na GitHubu.",
       "kdo": "Cloudroom Loops",
-      "kdy": "19. den v měsíci v 1:30",
+      "kdy": "audit 19. den v měsíci v 1:30, kritik v pondělí v 4:45",
       "dostane": "Repo projektu",
-      "vrati": "Zpráva z auditu, nové úkoly",
+      "vrati": "Zpráva z auditu a z týdenního pohledu kritika, nové úkoly",
       "kazi": "Loop selže potichu."
     },
     "pojistka": {
