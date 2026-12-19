@@ -86,7 +86,7 @@
     },
     "zaznam": {
       "nazev": "Záznam výpadku",
-      "co": "Při výpadku založí issue „Výpadek <čas> UTC“ se štítkem chyba, po obnovení ho zavře s časem. Otevřené issue s tímto názvem zajistí, že se jeden výpadek hlásí jen jednou.",
+      "co": "Při výpadku založí issue „Výpadek <čas> UTC“ se štítkem chyba, po obnovení ho zavře s časem. Issue vzniká až po odeslané zprávě; když zpráva neodejde, další kontrola ji zopakuje. Otevřené issue s tímto názvem zajistí, že se jeden výpadek hlásí jen jednou.",
       "kdo": "hlidani.yml · GitHub Issues",
       "kdy": "při výpadku a po obnovení",
       "dostane": "Výsledek kontroly",
@@ -95,7 +95,7 @@
     },
     "telegram": {
       "nazev": "Zpráva do Telegramu",
-      "co": "Jedna zpráva při výpadku a jedna po obnovení, ve stejném vzhledu jako zprávy asistenta (barevné záhlaví, shrnutí, tlačítko Detail). Zprávu pošle i řetěz nebo záchrana, když se hlídání přetrhne nebo obnoví. Když bohatá zpráva selže, odejde prostý text.",
+      "co": "Jedna zpráva při výpadku a jedna po obnovení, ve stejném vzhledu jako zprávy asistenta (barevné záhlaví, shrnutí, tlačítko Detail). Zprávu pošle i řetěz nebo záchrana, když se hlídání přetrhne nebo obnoví. Když bohatá zpráva selže, odejde prostý text. Když neodejde ani ten, výpadek se nezaznamená a zpráva se zopakuje při další kontrole.",
       "kdo": "Telegram bot · scripts/posli_zpravu.py",
       "kdy": "při změně stavu",
       "dostane": "Výpadek, obnovení nebo stav řetězu",
