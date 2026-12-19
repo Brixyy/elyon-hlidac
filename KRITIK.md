@@ -24,7 +24,7 @@ Cíl je v `CIL.md`; kritik prahy nemění ani neodhaduje. Co nejde přečíst, j
 - Mezery v řetězu a běhy s chybou za týden – `gh run list -R Brixyy/elyon-hlidac --workflow hlidani.yml -L 50 --json status,conclusion,createdAt,updatedAt`.
 - Záznamy „Výpadek“ za týden a kolik z nich byl planý poplach – `gh issue list -R Brixyy/elyon-hlidac --state all --search "Výpadek in:title"`.
 - Slepé runnery rozpoznané potvrzením (běhy `potvrzeni.yml` s aspoň jedním úspěchem) – `gh run list --workflow potvrzeni.yml`.
-- Nouzová spuštění záchrany za týden – `gh run list --workflow zachrana.yml` (zpráva „Řetěz stál“ v logu).
+- Nouzová spuštění záchrany za týden – `gh run list --workflow zachrana.yml` (běhy, jejichž log obsahuje „Aktivních běhů řetězu: 0“).
 - Otevřené issues proti stropu 10 – `gh issue list --state open`.
 - Server teď odpovídá – `curl -s -o /dev/null -w "%{http_code}" https://api.elyon.dev/ready`.
 
