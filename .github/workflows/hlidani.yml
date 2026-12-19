@@ -20,9 +20,7 @@ on:
         default: true
 
 permissions:
-  actions: write
-  contents: write
-  issues: write
+  contents: read
 
 env:
   TG_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -41,6 +39,11 @@ jobs:
   hlidani:
     if: ${{ !inputs.zkouska }}
     runs-on: ubuntu-latest
+    # Zápis jen tady: spouští další článek a záchranu, zakládá záznamy výpadku a dělá udržovací commit.
+    permissions:
+      actions: write
+      contents: write
+      issues: write
     # Limit jobu na GitHub-hosted runneru je 6 h; 24 kontrol = 23 intervalů po 15 min (5 h 45 min).
     timeout-minutes: 355
     # Jen jeden běžící článek; další čeká ve frontě a naváže hned po skončení.
