@@ -6,5 +6,6 @@ Projektová část skillu `koordinator`; pravidla projektu jsou v `AGENTS.md`.
 - Pasti:
   - Ruční běh `hlidani.yml` (i na větvi) vstoupí do skupiny `hlidani-retez` a nahradí čekající článek; zkoušej jen se `zkouska: true` (pošle skutečnou zprávu do Telegramu uživatele, jen cíleně), nebo vůbec.
   - Nový workflow jde ručně spustit až po sloučení do `main`; logiku kroků zkoušej lokálně s náhradami `gh` a `curl`.
+  - Prázdný commit „Udržení plánu hlídání“ je záměrný push hlídače přímo do `main` (viz `AGENTS.md`): nevracej ho a nezapínej ochranu větve `main`, která by ho zablokovala.
   - V repu není CI; brána PR je lokální kontrola a review.
 - Denně: nic.
