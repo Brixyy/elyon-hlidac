@@ -1,0 +1,32 @@
+name: Kontrola
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kontrola:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+      - name: Syntaxe skriptů a dat
+        run: |
+          bash -n scripts/kontrola.sh
+          python3 -c 'import ast,glob,json,yaml
+          for f in glob.glob("scripts/*.py"): ast.parse(open(f,encoding="utf-8").read(),f)
+          for f in glob.glob("hub/**/*.json",recursive=True)+glob.glob("zpravy/*/*.json"): json.load(open(f,encoding="utf-8"))
+          for f in glob.glob(".github/workflows/*.yml"): yaml.safe_load(open(f,encoding="utf-8"))'
+      - name: Kontrola serveru pozná připraveno, nepřipraveno a nedostupnost
+        run: |
+          d=$(mktemp -d)
+          echo '{"status":"ready"}' > "$d/ready"
+          echo '{"status":"starting"}' > "$d/neni"
+          python3 -m http.server 8000 -d "$d" >/dev/null 2>&1 &
+          curl -s -o /dev/null --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/ready
+          bash scripts/kontrola.sh http://127.0.0.1:8000/ready
+          for u in http://127.0.0.1:8000/neni http://127.0.0.1:8000/chybi http://127.0.0.1:1/ready; do
+            if bash scripts/kontrola.sh "$u"; then echo "Prošlo, i když nemělo: $u"; exit 1; fi
+          done
