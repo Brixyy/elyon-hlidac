@@ -28,6 +28,9 @@ jobs:
         runner: [1, 2, 3]
     runs-on: ubuntu-latest
     timeout-minutes: 3
+    # Nedosažitelný server je výsledek kontroly, ne selhání běhu (#53): běh zůstane zelený,
+    # úloha si ale nechá conclusion „failure“, ze které řetěz skládá verdikt.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
       - name: Kontrola z jiného runneru
